@@ -71,6 +71,10 @@ export const menuCategories = [
   { id: 'drinks', label: 'Drinks' },
 ];
 
+// Menu photo path: an explicit `image` wins, otherwise public/images/menu/<id>.jpg.
+// Drop the client's photos into that folder using the item id as the file name.
+export const menuImage = (item) => item.image || `/images/menu/${item.id}.jpg`;
+
 // Dish and drink names are from listings and Instagram captions/alt text.
 // Descriptions and prices are placeholders (AZN).
 export const menuItems = [

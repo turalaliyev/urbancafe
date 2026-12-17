@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { brand, locations, menuItems, menuCategories, gallery, stats } from '../../data/siteData.js';
+import { AnimatePresence } from 'framer-motion';
+import ImageWithFallback from '../../components/ui/ImageWithFallback.jsx';
+import MenuItemModal from './MenuItemModal.jsx';
+import { brand, locations, menuItems as initialMenuItems, menuCategories, gallery, stats, menuImage } from '../../data/siteData.js';
 
 // Admin panel — UI shell only.
-// Data is read from the dummy siteData.js. Supabase auth and CRUD come later.
+// Data is read from the dummy siteData.js. Edits live in this browser session
+// only. Supabase auth, the database and image storage come later.
 const sections = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'menu', label: 'Menu items' },
@@ -14,8 +18,28 @@ const sections = [
 
 const categoryLabel = (id) => menuCategories.find((c) => c.id === id)?.label ?? id;
 
+// Thumbnail that falls back to a dash when the file is missing.
+function Thumb({ src }) {
+  return (
+    <div className="thumb">
+      <ImageWithFallback src={src} alt="" fallback={<span className="thumb-empty">—</span>} />
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [section, setSection] = useState('dashboard');
+  const [menuItems, setMenuItems] = useState(initialMenuItems);
+  const [editingId, setEditingId] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  const editing = menuItems.find((i) => i.id === editingId);
+
+  const saveItem = (updated) => {
+    setMenuItems((list) => list.map((i) => (i.id === updated.id ? updated : i)));
+    setEditingId(null);
+    setNotice(`Saved “${updated.name}” for this session.`);
+  };
 
   return (
     <div className="admin">
@@ -65,22 +89,38 @@ export default function AdminPage() {
               <h1 className="display">Menu items</h1>
               <button className="btn btn-small" disabled title="Available after Supabase is connected">+ Add item</button>
             </div>
+            {notice && <p className="admin-notice">{notice}</p>}
+
             <table className="admin-table">
               <thead>
-                <tr><th>Name</th><th>Category</th><th>Price (AZN)</th><th>Tag</th><th /></tr>
+                <tr><th>Image</th><th>Name</th><th>Category</th><th>Price (AZN)</th><th>Tag</th><th /></tr>
               </thead>
               <tbody>
                 {menuItems.map((i) => (
                   <tr key={i.id}>
+                    <td><Thumb src={menuImage(i)} /></td>
                     <td>{i.name}</td>
                     <td>{categoryLabel(i.category)}</td>
                     <td>{i.price.toFixed(2)}</td>
                     <td>{i.tag || '—'}</td>
-                    <td className="right"><button className="link-btn" disabled>Edit</button></td>
+                    <td className="right">
+                      <button className="link-btn" onClick={() => setEditingId(i.id)}>Edit</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+
+            <AnimatePresence>
+              {editing && (
+                <MenuItemModal
+                  key={editing.id}
+                  item={editing}
+                  onSave={saveItem}
+                  onClose={() => setEditingId(null)}
+                />
+              )}
+            </AnimatePresence>
           </>
         )}
 
