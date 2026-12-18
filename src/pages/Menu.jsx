@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IMG, menuCategories, menuItems } from '../data/siteData.js';
+import { useI18n } from '../i18n/LanguageContext.jsx';
 import PageHero from '../components/ui/PageHero.jsx';
 import MenuCard from '../components/ui/MenuCard.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 
 export default function Menu() {
+  const { t, L } = useI18n();
   const [active, setActive] = useState('all');
 
   const items = useMemo(
@@ -13,12 +15,15 @@ export default function Menu() {
     [active],
   );
 
+  const tabs = [{ id: 'all', label: t('menu_all') }, ...menuCategories.map((c) => ({ id: c.id, label: L(c.label) }))];
+  const activeLabel = tabs.find((c) => c.id === active)?.label;
+
   return (
     <>
       <PageHero
-        eyebrow="Food & drink"
-        title="The Menu"
-        script="everything is made in-house"
+        eyebrow={t('menu_eyebrow')}
+        title={t('menu_title')}
+        script={t('menu_script')}
         image={IMG.lunch}
         alt="Urban Café food"
       />
@@ -26,7 +31,7 @@ export default function Menu() {
       <section className="section">
         <div className="container">
           <div className="tabs" role="tablist">
-            {[{ id: 'all', label: 'All' }, ...menuCategories].map((c) => (
+            {tabs.map((c) => (
               <button
                 key={c.id}
                 role="tab"
@@ -42,7 +47,7 @@ export default function Menu() {
             ))}
           </div>
 
-          <SectionHeading title={active === 'all' ? 'Everything' : menuCategories.find((c) => c.id === active).label} />
+          <SectionHeading title={active === 'all' ? t('menu_everything') : activeLabel} />
 
           <AnimatePresence mode="popLayout">
             <motion.div layout className="grid-3" key={active}>
@@ -61,9 +66,7 @@ export default function Menu() {
             </motion.div>
           </AnimatePresence>
 
-          <p className="muted small note">
-            Prices are in AZN and shown for reference. Menu items are based on guest favourites and may change.
-          </p>
+          <p className="muted small note">{t('menu_note')}</p>
         </div>
       </section>
     </>

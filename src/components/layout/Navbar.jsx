@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { brand } from '../../data/siteData.js';
+import { useI18n } from '../../i18n/LanguageContext.jsx';
+import LanguageSwitch from '../ui/LanguageSwitch.jsx';
 
 const links = [
-  { to: '/menu', label: 'Menu' },
-  { to: '/locations', label: 'Locations' },
-  { to: '/about', label: 'About' },
-  { to: '/gallery', label: 'Gallery' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/menu', key: 'nav_menu' },
+  { to: '/locations', key: 'nav_locations' },
+  { to: '/about', key: 'nav_about' },
+  { to: '/gallery', key: 'nav_gallery' },
+  { to: '/contact', key: 'nav_contact' },
 ];
 
 const ease = [0.22, 1, 0.36, 1];
@@ -37,6 +39,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const { t } = useI18n();
 
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 40));
 
@@ -62,18 +65,20 @@ export default function Navbar() {
         <nav className="nav-links" aria-label="Main">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'active' : '')}>
-              {l.label}
+              {t(l.key)}
             </NavLink>
           ))}
         </nav>
 
+        <LanguageSwitch className="lang-desk" />
+
         <a className="btn btn-small nav-cta" href={brand.instagram} target="_blank" rel="noreferrer">
-          Instagram
+          {t('nav_instagram')}
         </a>
 
         <button
           className={`burger ${open ? 'is-open' : ''}`}
-          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-label={open ? t('menu_close') : t('menu_open')}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
@@ -90,7 +95,7 @@ export default function Navbar() {
                 <motion.div key={l.to} variants={item}>
                   <NavLink to={l.to} onClick={() => setOpen(false)}>
                     <span className="num">0{i + 1}</span>
-                    {l.label}
+                    {t(l.key)}
                   </NavLink>
                 </motion.div>
               ))}
@@ -98,6 +103,9 @@ export default function Navbar() {
             <motion.div className="mobile-menu-foot" variants={item} initial="hidden" animate="show" exit="exit">
               <span>{brand.hours}</span>
               <a href={brand.instagram} target="_blank" rel="noreferrer">{brand.handle} ↗</a>
+            </motion.div>
+            <motion.div variants={item} initial="hidden" animate="show" exit="exit">
+              <LanguageSwitch className="lang-mobile" />
             </motion.div>
           </motion.div>
         )}

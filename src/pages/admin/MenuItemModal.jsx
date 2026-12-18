@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import ImageWithFallback from '../../components/ui/ImageWithFallback.jsx';
 import { menuCategories, menuImage } from '../../data/siteData.js';
+import { pick } from '../../i18n/LanguageContext.jsx';
 
-// Edit dialog for one menu item. Changes are held in this session only.
+// Edit dialog for one menu item. Admin edits the English text; the Azerbaijani
+// and Russian text is kept as it is. Changes are held in this session only.
 export default function MenuItemModal({ item, onSave, onClose }) {
   const [draft, setDraft] = useState({
-    name: item.name,
+    name: pick(item.name, 'en'),
     price: item.price,
-    tag: item.tag || '',
-    description: item.description,
+    tag: pick(item.tag, 'en') || '',
+    description: pick(item.description, 'en'),
     image: menuImage(item),
   });
   const [uploaded, setUploaded] = useState(false);
@@ -48,10 +50,17 @@ export default function MenuItemModal({ item, onSave, onClose }) {
 
   const submit = (e) => {
     e.preventDefault();
-    onSave({ ...item, ...draft, price: Number(draft.price) || 0 });
+    onSave({
+      ...item,
+      name: { ...item.name, en: draft.name },
+      description: { ...item.description, en: draft.description },
+      tag: draft.tag ? { ...item.tag, en: draft.tag } : undefined,
+      image: draft.image,
+      price: Number(draft.price) || 0,
+    });
   };
 
-  const category = menuCategories.find((c) => c.id === item.category)?.label;
+  const category = pick(menuCategories.find((c) => c.id === item.category)?.label, 'en');
 
   return (
     <motion.div
@@ -77,7 +86,7 @@ export default function MenuItemModal({ item, onSave, onClose }) {
           <header className="modal-head">
             <div>
               <p className="eyebrow">{category}</p>
-              <h2 id="menu-modal-title" className="display">Edit {item.name}</h2>
+              <h2 id="menu-modal-title" className="display">Edit {pick(item.name, 'en')}</h2>
             </div>
             <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>×</button>
           </header>

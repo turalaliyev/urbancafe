@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import ImageWithFallback from '../../components/ui/ImageWithFallback.jsx';
 import MenuItemModal from './MenuItemModal.jsx';
+import { pick } from '../../i18n/LanguageContext.jsx';
 import { brand, locations, menuItems as initialMenuItems, menuCategories, gallery, stats, menuImage } from '../../data/siteData.js';
 
 // Admin panel — UI shell only.
@@ -16,7 +17,7 @@ const sections = [
   { id: 'settings', label: 'Site settings' },
 ];
 
-const categoryLabel = (id) => menuCategories.find((c) => c.id === id)?.label ?? id;
+const categoryLabel = (id) => pick(menuCategories.find((c) => c.id === id)?.label, 'en') ?? id;
 
 // Thumbnail that falls back to a dash when the file is missing.
 function Thumb({ src }) {
@@ -62,7 +63,7 @@ export default function AdminPage() {
 
       <main className="admin-main">
         <div className="admin-banner">
-          Preview mode — changes are not saved yet. Authentication and storage (Supabase) will be added after client approval.
+          Preview mode — changes are not saved yet. Authentication and storage (Supabase) will be added after client approval. Menu text is edited in English here; Azerbaijani and Russian text stays as it is in the data file.
         </div>
 
         {section === 'dashboard' && (
@@ -72,7 +73,7 @@ export default function AdminPage() {
               {stats.map((s) => (
                 <div key={s.label} className="admin-card">
                   <div className="display stat-value">{s.value}</div>
-                  <div className="muted">{s.label}</div>
+                  <div className="muted">{pick(s.label, 'en')}</div>
                 </div>
               ))}
               <div className="admin-card">
@@ -99,10 +100,10 @@ export default function AdminPage() {
                 {menuItems.map((i) => (
                   <tr key={i.id}>
                     <td><Thumb src={menuImage(i)} /></td>
-                    <td>{i.name}</td>
+                    <td>{pick(i.name, 'en')}</td>
                     <td>{categoryLabel(i.category)}</td>
                     <td>{i.price.toFixed(2)}</td>
-                    <td>{i.tag || '—'}</td>
+                    <td>{pick(i.tag, 'en') || '—'}</td>
                     <td className="right">
                       <button className="link-btn" onClick={() => setEditingId(i.id)}>Edit</button>
                     </td>
@@ -131,8 +132,8 @@ export default function AdminPage() {
               {locations.map((l) => (
                 <div key={l.id} className="admin-card">
                   <h3 className="display">{l.name}</h3>
-                  <p>{l.address}</p>
-                  <p>{l.displayPhone} · {l.hours}</p>
+                  <p>{pick(l.address, 'en')}</p>
+                  <p>{l.displayPhone} · {pick(l.hours, 'en')}</p>
                   <button className="link-btn" disabled>Edit</button>
                 </div>
               ))}
@@ -146,8 +147,8 @@ export default function AdminPage() {
             <div className="admin-gallery">
               {gallery.map((g) => (
                 <figure key={g.id}>
-                  <img src={g.src} alt={g.alt} />
-                  <figcaption>{g.caption}</figcaption>
+                  <img src={g.src} alt={pick(g.caption, 'en')} />
+                  <figcaption>{pick(g.caption, 'en')}</figcaption>
                 </figure>
               ))}
             </div>

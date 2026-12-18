@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { IMG, brand, locations } from '../data/siteData.js';
+import { useI18n } from '../i18n/LanguageContext.jsx';
 import PageHero from '../components/ui/PageHero.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 
 export default function Contact() {
+  const { t, L } = useI18n();
   const [sent, setSent] = useState(false);
 
   // No backend yet. The form only shows a confirmation until Supabase is connected.
@@ -16,9 +18,9 @@ export default function Contact() {
   return (
     <>
       <PageHero
-        eyebrow="Get in touch"
-        title="Contact"
-        script="we read every message"
+        eyebrow={t('con_eyebrow')}
+        title={t('con_title')}
+        script={t('con_script')}
         image={IMG.terrace}
         alt="Urban Café terrace"
       />
@@ -26,18 +28,18 @@ export default function Contact() {
       <section className="section">
         <div className="container split">
           <Reveal>
-            <SectionHeading title="Call or visit" />
+            <SectionHeading title={t('con_call_title')} />
             <ul className="contact-list">
               {locations.map((l) => (
                 <li key={l.id}>
                   <strong>{l.name}</strong>
                   <a href={`tel:${l.phone.replace(/\s/g, '')}`}>{l.displayPhone}</a>
-                  <span className="muted">{l.address}</span>
+                  <span className="muted">{L(l.address)}</span>
                 </li>
               ))}
               <li>
-                <strong>Hours</strong>
-                <span>{brand.hours}, every day</span>
+                <strong>{t('con_hours')}</strong>
+                <span>{brand.hours}, {t('con_daily').toLowerCase()}</span>
               </li>
               <li>
                 <strong>Instagram</strong>
@@ -47,24 +49,24 @@ export default function Contact() {
           </Reveal>
 
           <Reveal delay={0.15}>
-            <SectionHeading title="Send a message" script="for events, catering and feedback" />
+            <SectionHeading title={t('con_send_title')} script={t('con_send_script')} />
             {sent ? (
-              <p className="lead">Thanks — your message is noted. We'll get back to you soon.</p>
+              <p className="lead">{t('f_thanks')}</p>
             ) : (
               <form className="form" onSubmit={onSubmit}>
                 <label>
-                  Name
-                  <input required name="name" type="text" placeholder="Your name" />
+                  {t('f_name')}
+                  <input required name="name" type="text" placeholder={t('f_name_ph')} />
                 </label>
                 <label>
-                  Phone or email
-                  <input required name="contact" type="text" placeholder="How can we reach you?" />
+                  {t('f_contact')}
+                  <input required name="contact" type="text" placeholder={t('f_contact_ph')} />
                 </label>
                 <label>
-                  Message
-                  <textarea required name="message" rows={5} placeholder="Tell us what you need" />
+                  {t('f_message')}
+                  <textarea required name="message" rows={5} placeholder={t('f_message_ph')} />
                 </label>
-                <button className="btn" type="submit">Send</button>
+                <button className="btn" type="submit">{t('f_send')}</button>
               </form>
             )}
           </Reveal>
